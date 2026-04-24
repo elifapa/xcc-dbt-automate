@@ -910,10 +910,14 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "dbt-postgres" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "dbt-postgres", specifier = "==1.10.0" }]
+requires-dist = [
+    { name = "dbt-postgres", specifier = "==1.10.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
 
 [[package]]
 name = "zipp"

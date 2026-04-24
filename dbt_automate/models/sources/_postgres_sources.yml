@@ -7,6 +7,10 @@ sources:
         columns:
           - name: name
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
+                pii_type: "name"
           - name: parent
             data_type: character varying
           - name: id
@@ -22,6 +26,10 @@ sources:
             data_type: character varying
           - name: email
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
+                pii_type: "name"
           - name: phone_number
             data_type: character varying
           - name: id
