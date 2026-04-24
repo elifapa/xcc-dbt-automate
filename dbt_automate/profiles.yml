@@ -1,0 +1,12 @@
+dbt_automate:
+  outputs:
+    dev:
+      dbname: webshop
+      host: localhost
+      pass: "{{env_var('POSTGRES_PASSWORD', 'not_set')}}"
+      port: 5432
+      schema: dbt
+      threads: 4
+      type: postgres
+      user: "{{env_var('POSTGRES_USER', 'not_set')}}"
+  target: dev

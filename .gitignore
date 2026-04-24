@@ -1,0 +1,9 @@
+.venv
+.env
+infra/postgres/data
+logs/
+### dbt ###
+dbt_automate/target/
+dbt_automate/dbt_modules/
+dbt_automate/dbt_packages/
+dbt_automate/logs/

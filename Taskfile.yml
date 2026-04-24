@@ -1,0 +1,18 @@
+version: '3'
+dotenv:
+  - .env
+
+tasks:
+
+  dbt/deps:
+    desc: "Install dbt dependencies"
+    dir: ./dbt_automate
+    cmds:
+      - uv run dbt debug
+      - uv run dbt deps
+
+  dbt/config:
+    desc: "Initialize dbt project"
+    dir: ./dbt_automate
+    cmds:
+      - "uv run dbt --quiet run-operation generate_source --args '{\"schema_name\": \"raw\", \"generate_columns\": true}' > models/sources/_postgres_sources.yml"
