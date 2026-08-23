@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .config import Layers
 from .parser import SourceYamlParser, Column
+from .layers import STGHandler, SCD2Handler
 
 
 class SqlGenerator:
@@ -31,22 +32,6 @@ class SqlGenerator:
         col_str = ",\n    ".join(col_names)
         return f"    {col_str}"
 
-    def _build_sql(self, columns: list[Column], source_ref: str) -> str:
-        col_list = self._build_column_list(columns)
-        return f"SELECT\n{col_list}\nFROM {source_ref}"
-    
-    def _build_pii_sql(self, columns: list[Column], source_ref: str) -> str:
-        select_cols = []
-        for col in columns:
-            if col.is_pii:
-                if col.pii_type == "name" or col.pii_type is None:
-                    select_cols.append(f"    encode(digest(COALESCE({col.name}::text, ''), 'sha256'), 'hex') AS {col.name}")
-                elif col.pii_type == "email":
-                    select_cols.append(f"    CONCAT(LEFT(SUBSTRING({col.name}, 1, POSITION('@' IN {col.name}) - 1), 1),'***@',SUBSTRING({col.name}, POSITION('@' IN {col.name}) + 1)) AS {col.name}")
-            else:
-                select_cols.append(f"    {col.name}")
-        return f"SELECT\n{',\n'.join(select_cols)}\nFROM {source_ref}"
-
     def _get_source_ref(self, source_name: str, table_name: str) -> str:
         return f"{{{{ source('{source_name}', '{table_name}') }}}}"
 
@@ -57,38 +42,33 @@ class SqlGenerator:
         """Generate all SQL files based on source YAML."""
         for source in self.sources:
             for table in source.tables:
-                # Generate for each layer
+                has_pii = any(getattr(col, 'is_pii', False) for col in table.columns)
+                has_scd2 = any(getattr(col, 'is_scd2_ts', False) for col in table.columns)
+                scd2_ts_col = next((col.name for col in table.columns if getattr(col, 'is_scd2_ts', False)), None)
+                parent_models = []
                 for layer_idx, layer in enumerate(self.layers):
-                    # Determine source reference
-                    if layer_idx == 0:
-                        # First layer: reference raw source
+
+                    if layer_idx == 0: # first layer uses source directly
+                        parent_models.append((f"{layer.layer_name}__{table.name}", has_pii)) # no pii model
+                        if has_pii:
+                            parent_models.append((f"{layer.layer_name}__{table.name}_pii", False)) # pii model, anonymisation = False 
+
                         source_ref = self._get_source_ref(source.name, table.name)
-                    else:
-                        # Downstream layers: reference previous layer
+                        for model_name, anonymized in parent_models:
+                            sql = STGHandler.generate_sql(table, source_ref, anonymized)
+                            self._write_file(layer.layer_name, model_name, sql)
+
+                    else: # downstream layers use other models 
                         prev_layer = self.layers[layer_idx - 1]
-                        prev_model_name = f"{prev_layer.layer_name}__{table.name}"
-                        source_ref = self._get_ref(prev_model_name)
-                    
-                    # Generate standard variant
-                    sql = self._build_sql(table.columns, source_ref)
-                    model_name = f"{layer.layer_name}__{table.name}"
-                    self._write_file(layer.layer_name, model_name, sql)
-                    
-                    # Generate PII variant
-                    sql_pii = self._build_pii_sql(table.columns, source_ref)
-                    model_name_pii = f"{layer.layer_name}__{table.name}_pii"
-                    self._write_file(layer.layer_name, model_name_pii, sql_pii)
+                        if has_scd2:
+                            for model_name, _ in parent_models:
+                                scd2_model_name = model_name.replace(f"{prev_layer.layer_name}__", f"{layer.layer_name}__")
+                                sql = SCD2Handler.generate_sql(table, self._get_ref(model_name), scd2_ts_col)
+                                self._write_file(layer.layer_name, scd2_model_name, sql)
+
 
     def _write_file(self, layer: str, model_name: str, sql: str) -> Path:
         """Write SQL file to disk.
-        
-        Args:
-            layer: Layer name
-            model_name: Model name (without .sql)
-            sql: SQL content
-            
-        Returns:
-            Path to written file
         """
         layer_dir = self.output_dir / layer
         layer_dir.mkdir(parents=True, exist_ok=True)

@@ -31,6 +31,12 @@ clean-targets:         # directories to be removed by `dbt clean`
 # files using the `{{ config(...) }}` macro.
 models:
   dbt_automate:
-    # Config indicated by + and applies to all files under models/example/
+    generated:
+      stg:
+        +materialized: view
+        +tags: ['platform', 'staging']
+      scd2:
+        +materialized: view
+        +tags: ['platform', 'scd2']
     example:
       +materialized: view

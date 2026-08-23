@@ -10,6 +10,12 @@ tasks:
     cmds:
       - uv run dbt debug
       - uv run dbt deps
+  
+  dbt/build:
+    desc: "Build dbt models"
+    dir: ./dbt_automate
+    cmds:
+      - uv run dbt build
 
   dbt/config:
     desc: "Initialize dbt project"

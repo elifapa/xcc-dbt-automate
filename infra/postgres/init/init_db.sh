@@ -9,4 +9,4 @@ DUMP_FILE="/dump/webshop.dump"
 pg_restore -d $DB_NAME $DUMP_FILE -U $DB_USER
 
 # Rename the schema to raw
-psql -U $DB_USER -d $DB_NAME -c "ALTER SCHEMA public RENAME TO raw;" -c "CREATE SCHEMA public";
+psql -U $DB_USER -d $DB_NAME -c "ALTER SCHEMA public RENAME TO raw;" -c "CREATE SCHEMA public" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;";

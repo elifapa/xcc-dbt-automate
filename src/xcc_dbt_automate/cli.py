@@ -87,13 +87,20 @@ def inspect(
 
             for table in source.tables:
                 pii_count = sum(1 for col in table.columns if col.is_pii)
-                typer.echo(f"   ├── {table.name} ({len(table.columns)} columns, {pii_count} PII)")
+                scd2_count = sum(1 for col in table.columns if col.is_scd2_ts)
+                typer.echo(f"   ├── {table.name} ({len(table.columns)} columns, {pii_count} PII, {scd2_count} SCD2)")
 
                 # Show PII columns
                 for col in table.columns:
                     if col.is_pii:
-                        pii_indicator = "🔒" if col.is_pii else "  "
-                        typer.echo(f"   │   {pii_indicator} {col.name} ({col.pii_type or 'unknown'})")
+                        indicator = "🔒" if col.is_pii else "  "
+                        typer.echo(f"   │   {indicator} {col.name} ({col.pii_type or 'unknown'})")
+                    elif col.is_scd2_ts:
+                        indicator = "🔄" if col.is_scd2_ts else "  "
+                        typer.echo(f"   │   {indicator} {col.name}")
+                    elif col.is_pk:
+                        indicator = "🔑" if col.is_pk else "  "
+                        typer.echo(f"   │   {indicator} {col.name}")
 
             typer.echo("")
 

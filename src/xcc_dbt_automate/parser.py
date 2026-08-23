@@ -9,8 +9,10 @@ import yaml
 class Column:
     """Represents a column in a dbt source table."""
     name: str
-    is_pii: bool = False
-    pii_type: str = None
+    is_pii: bool
+    pii_type: str
+    is_scd2_ts: bool
+    is_pk: bool
 
 @dataclass
 class Table:
@@ -55,17 +57,20 @@ class SourceYamlParser:
                     # Check for PII information in config.meta
                     config = column_data.get("config", {})
                     meta = config.get("meta", {})
-                    is_pii = meta.get("is_pii", False)
+                    is_pii = bool(meta.get("is_pii", False))
                     pii_type = meta.get("pii_type", None)
-                    
+                    is_scd2_ts = bool(meta.get("is_scd2_ts", False))
+                    is_pk = bool(meta.get("is_pk", False))
                     columns.append(Column(
                         name=column_name,
                         is_pii=is_pii,
-                        pii_type=pii_type
+                        pii_type=pii_type,
+                        is_scd2_ts=is_scd2_ts,
+                        is_pk=is_pk
                     ))
                 
                 tables.append(Table(name=table_name, columns=columns))
             
             sources.append(Source(name=source_name, tables=tables))
-        
+
         return sources

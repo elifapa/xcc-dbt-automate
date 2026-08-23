@@ -7,37 +7,51 @@ sources:
         columns:
           - name: name
             data_type: character varying
-            config:
-              meta:
-                is_pii: True
-                pii_type: "name"
           - name: parent
             data_type: character varying
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: customer
         columns:
           - name: name
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
           - name: email
             data_type: character varying
             config:
               meta:
                 is_pii: True
-                pii_type: "name"
+                pii_type: email
           - name: phone_number
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: customeraddress
         columns:
@@ -45,20 +59,35 @@ sources:
             data_type: integer
           - name: street
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
           - name: number
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
           - name: city
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
           - name: postal_code
             data_type: character varying
           - name: country
             data_type: character varying
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: customerpaymentprovider
         columns:
@@ -68,12 +97,21 @@ sources:
             data_type: character varying
           - name: account_no
             data_type: character varying
+            config:
+              meta:
+                is_pii: True
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: event
         columns:
@@ -83,6 +121,9 @@ sources:
             data_type: json
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
@@ -100,6 +141,9 @@ sources:
             data_type: double precision
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
@@ -115,6 +159,9 @@ sources:
             data_type: integer
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
@@ -130,10 +177,16 @@ sources:
             data_type: double precision
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: product
         columns:
@@ -141,7 +194,7 @@ sources:
             data_type: character varying
           - name: description
             data_type: character varying
-          - name: ean
+          - name: EAN
             data_type: character varying
           - name: price
             data_type: double precision
@@ -155,10 +208,16 @@ sources:
             data_type: boolean
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: productbrand
         columns:
@@ -166,10 +225,16 @@ sources:
             data_type: character varying
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
       - name: productcategory
         columns:
@@ -179,8 +244,14 @@ sources:
             data_type: integer
           - name: id
             data_type: integer
+            config:
+              meta:
+                is_pk: True
           - name: created_at
             data_type: timestamp without time zone
           - name: modified_at
             data_type: timestamp without time zone
+            config:
+              meta:
+                is_scd2_ts: True
 
